@@ -1,2 +1,4 @@
-- [English](en/Home.md)
-- [简体中文](zh/Home.md)
+# clang-mc Wiki
+
+Welcome to the **clang-mc** documentation!  
+Please refer to the [Home](Home) page for the full documentation.

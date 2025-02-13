@@ -1,4 +1,4 @@
-[< Back](../Home.md)
+[< Back](../Home)
 # 🏗️ Clang-MC Wiki
 
 Welcome to the **Clang-MC Wiki**!  
@@ -7,14 +7,14 @@ This wiki provides detailed documentation on the core architecture, assembly syn
 ## 📖 Table of Contents
 
 ### 🔹 Core Architecture
-- [Overview](./Overview.md)
-- [Calling Convention](./Calling-Convention.md)
-- [Register Convention](./Register-Convention.md)
-- [Stack Convention](./Stack-Convention.md)
+- [Overview](./Overview)
+- [Calling Convention](./Calling-Convention)
+- [Register Convention](./Register-Convention)
+- [Stack Convention](./Stack-Convention)
 
 ### 🔹 Standard Library
-- [Memory Management](./Memory-Management.md)
-- [Standard Library API](./Method-Doc.md)
+- [Memory Management](./Memory-Management)
+- [Standard Library API](./Method-Doc)
 
 ### 🔹 Assembly
 - Coming soon

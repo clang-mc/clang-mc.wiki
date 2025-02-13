@@ -1,4 +1,4 @@
-[< Back](./Home.md)
+[< Back](./Home)
 # Stack Conventions
 
 ## **Stack Layout**

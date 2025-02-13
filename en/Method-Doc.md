@@ -1,4 +1,4 @@
-[< Back](./Home.md)
+[< Back](./Home)
 # Standard Library API
 
 `clang-mc` provides a set of standard library functions covering **stack operations, heap management, string handling**, and more.  

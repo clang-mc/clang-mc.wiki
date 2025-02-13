@@ -1,4 +1,4 @@
-[< 返回](../Home)
+[< 返回](../Home.md)
 # 🏗️ Clang-MC Wiki
 
 欢迎来到 **Clang-MC Wiki**！  
@@ -7,14 +7,14 @@
 ## 📖 目录
 
 ### 🔹 核心架构
-- [概述](./Overview)
-- [调用约定](./Calling-Convention)
-- [寄存器约定](./Register-Convention)
-- [栈约定](./Stack-Convention)
+- [概述](./Overview.md)
+- [调用约定](./Calling-Convention.md)
+- [寄存器约定](./Register-Convention.md)
+- [栈约定](./Stack-Convention.md)
 
 ### 🔹 标准库
-- [内存管理](./Memory-Management)
-- [标准库 API](./Method-Doc)
+- [内存管理](./Memory-Management.md)
+- [标准库 API](./Method-Doc.md)
 
 ### 🔹 汇编
 - 即将更新

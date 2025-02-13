@@ -1,1 +1,2 @@
-[Home](Home)
+- [English](en/Home.md)
+- [简体中文](zh/Home.md)

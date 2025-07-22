@@ -9,10 +9,10 @@ This Wiki provides detailed documentation on `clang-mc`’s core architecture, a
 ### 🔹 Core Architecture
 
 * [Overview](EN_Overview)
-* [Calling Convention](EN_CallingConvention)
-* [Register Convention](EN_RegisterConvention)
-* [Stack Convention](EN_StackConvention)
-* [Memory Model](EN_MemoryModel)
+* [Calling Convention](EN_Calling-Convention)
+* [Register Convention](EN_Register-Convention)
+* [Stack Convention](EN_Stack-Convention)
+* [Memory Model](EN_Memory-Management)
 
 ### 🔹 Standard Library
 

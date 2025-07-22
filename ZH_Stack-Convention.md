@@ -1,34 +1,34 @@
 [< 返回](ZH_Home)
-# 栈约定
+# Stack Convention
 
-本节介绍 mcasm 的栈行为、栈帧格式及性能注意事项。
-
----
-
-### 1. 栈方向与大小
-
-- **生长方向**：向低地址生长。  
-- **初始大小**：1 KB（共 256 个 4 字节槽位）。
+This section outlines the stack behavior, stack frame structure, and performance considerations in mcasm.
 
 ---
 
-### 2. 栈帧结构
+### 1. Stack Direction & Size
 
-栈与寄存器相比是非常慢的。为了改进性能，典型情况下不应包含任何栈帧。
-
----
-
-### 3. 性能注意
-
-* **避免使用栈**：相比寄存器，栈操作相对慢。
+* **Growth Direction**: Grows downward (toward lower addresses).
+* **Initial Size**: 1 KB (256 slots of 4 bytes each).
 
 ---
 
-### 示例
+### 2. Stack Frames
+
+Stack operations are comparatively slow versus registers. To optimize performance, **avoid stack frames** in typical functions whenever possible.
+
+---
+
+### 3. Performance Considerations
+
+* **Minimize Stack Usage**: Stack operations are slower than register operations.
+
+---
+
+### Example
 
 ```mcasm
-foo:
-    // 分配 4 个 int
+afoo:
+    // Allocate space for 4 ints on the stack
     sub rsp, 4
     
     mov [rsp + 0], 1
@@ -36,7 +36,7 @@ foo:
     mov [rsp + 2], 3
     mov [rsp + 3], 4
 
-    // 函数结束，恢复栈
+    // Function end: restore the stack
     add rsp, 4
     ret
 ```

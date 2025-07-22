@@ -1,35 +1,35 @@
 [< Back](Home)
 # 🏗️ Clang-MC Wiki
 
-Welcome to the **Clang-MC Wiki**!  
-This wiki provides detailed documentation on the core architecture, assembly syntax, and advanced toolchain usage of `clang-mc`, helping you get started quickly.
+Welcome to the **Clang-MC Wiki**!
+This Wiki provides detailed documentation on `clang-mc`’s core architecture, assembly syntax, and advanced toolchain usage to help you get up and running with `clang-mc`.
 
-## 📖 Table of Contents
+## 📖 Contents
 
 ### 🔹 Core Architecture
-- [Overview](EN_Overview)
-- [Calling Convention](EN_Calling-Convention)
-- [Register Convention](EN_Register-Convention)
-- [Stack Convention](EN_Stack-Convention)
+
+* [Overview](EN_Overview)
+* [Calling Convention](EN_CallingConvention)
+* [Register Convention](EN_RegisterConvention)
+* [Stack Convention](EN_StackConvention)
+* [Memory Model](EN_MemoryModel)
 
 ### 🔹 Standard Library
-- [Memory Management](EN_Memory-Management)
-- [Standard Library API](EN_Method-Doc)
 
-### 🔹 Assembly
-- Coming soon
+* [Standard Library API](EN_Method-Doc)
 
-### 🔹 LLVM Backend
-- Planned for future updates
+### 🔹 C/C++ Integration
 
-## 🚀 Getting Started
+* (Coming Soon)
 
-- To be added
+## 🚀 Quick Start
+
+* *To be added*
 
 ---
 
-`clang-mc` is still in the early stages of development. Contributions to both documentation and code are welcome!
+`clang-mc` is still in early development. Contributions to documentation and code are welcome!
 
-If you encounter any issues, please submit an [Issue](https://github.com/xia-mc/clang-mc/issues).
+If you have any questions, please open an [[Issue](https://github.com/xia-mc/clang-mc/issues)](https://github.com/xia-mc/clang-mc/issues).
 
 Happy coding! 🚀

@@ -28,10 +28,15 @@
 
 ```mcasm
 foo:
+    // 分配 4 个 int
     sub rsp, 4
+    
     mov [rsp + 0], 1
     mov [rsp + 1], 2
     mov [rsp + 2], 3
     mov [rsp + 3], 4
+
+    // 函数结束，恢复栈
     add rsp, 4
+    ret
 ```

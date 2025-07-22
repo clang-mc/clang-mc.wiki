@@ -1,45 +1,51 @@
 [< Back](EN_Home)
-# Register Conventions
+# Register Convention
 
-## **General-Purpose Registers**
-`clang-mc` provides a set of general-purpose registers for parameter passing, return value storage, and temporary computations.
+This section lists all registers available in mcasm and their usage conventions.
 
-| **Register** | **Usage** |
-|-------------|----------|
-| `r0`        | 1st argument |
-| `r1`        | 2nd argument |
-| `r2`        | 3rd argument |
-| `r3`        | 4th argument |
-| `t0`        | Temporary register |
-| `t1`        | Temporary register |
-| `t2`        | Temporary register |
-| `t3`        | Temporary register |
-| `rax`       | Return value storage |
+---
 
-### **Parameter Passing**
-- `r0`, `r1`, `r2`, and `r3` are used to pass the first four `int32` parameters.
-- Additional parameters are pushed onto the **stack**, and the caller is responsible for cleaning up the stack space.
+### 1. General Registers
 
-Example: Passing 3 parameters and calling a function
-```mcfunction
-scoreboard players set r0 vm_regs 10
-scoreboard players set r1 vm_regs 20
-scoreboard players set r2 vm_regs 30
-function my_function
+| Type         | Registers                     | Description                                              |
+| ------------ | ----------------------------- | -------------------------------------------------------- |
+| Caller-saved | `r0` `r1` … `r7`, `t0` … `t7` | Parameter & temporary registers, preserved by the caller |
+| Callee-saved | `x0` `x1` … `x15`             | Registers that the callee must save and restore          |
+
+Example:
+
+```mcasm
+idkWhatImDoing:
+    // x0 and x1 are callee-saved; protect them manually
+    push x0
+    push x1
+
+    mov x0, r0
+    mov x1, r1
+    mov r0, x1
+    mov r1, x0
+
+    pop x1
+    pop x0
+    ret
 ```
 
-### **Return Value**
-- **Integer return values** are stored in `rax`.
+---
 
-## **Reserved Registers**
-`clang-mc` internally uses several VM-reserved registers for implementing standard library functions. These registers should **not** be modified under normal circumstances.
+### 2. Special Registers
 
-| **Register** | **Usage** |
-|-------------|----------|
-| `rip`       | Program counter (not implemented) |
-| `rsp`       | Stack pointer |
-| `shp`       | Heap size |
-| `spp`       | String heap size |
-| `sap`       | String heap free space pointer |
-| `s0`        | Temporary register |
-| `s1`        | Temporary register |
+| Register | Meaning               | Description                                        |
+| -------- | --------------------- | -------------------------------------------------- |
+| `rsp`    | Stack Pointer         | Memory is in 4-byte units; the stack has 256 slots |
+| `shp`    | Heap Capacity Pointer | Indicates current heap size, initially 3 KB        |
+| `sbp`    | Static Data Base      | Base address for accessing `static`-declared data  |
+
+---
+
+### 3. Compiler-Reserved Registers
+
+| Registers        | Description                                    |
+| ---------------- | ---------------------------------------------- |
+| `s0` `s1` … `s4` | Used internally by the compiler; do not modify |
+
+> **Note**: Neither compiler-reserved nor special registers support `push`/`pop` operations.

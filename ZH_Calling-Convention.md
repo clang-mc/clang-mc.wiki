@@ -1,57 +1,56 @@
 [< 返回](ZH_Home)
-# Calling Convention
+# 调用约定
 
-This section defines the rules for parameter passing and return values in mcasm functions, as well as stack usage.
+本节定义 mcasm 函数的参数传递与返回值规则，以及栈的使用方式。
 
 ---
 
-### 1. Parameter Passing
+### 1. 参数传递
 
-* There are **8 parameter registers**: `r0`, `r1`, …, `r7`.
-* The 1st argument goes in `r0`, the 2nd in `r1`, and so on.
-* If there are more than 8 arguments, the 9th and beyond are **pushed onto the stack in right-to-left order**, and the caller must clean up the stack after the call.
+- 提供 **8 个参数寄存器**：`r0`、`r1` … `r7`。  
+- 第 1 个参数放 `r0`，第 2 个放 `r1`，以此类推。  
+- 如果实参超过 8 个，则从第 9 个开始**按右→左顺序**压入栈，由调用者在调用后清理。
 
-Example: calling `foo(a, b, c, d, e, f, g, h, i, j)`:
-
+示例：调用 `foo(a,b,c,d,e,f,g,h,i,j)` 时，  
 ```mcasm
-// First 8 arguments in registers
+// 前 8 个放寄存器
 mov r0, a
 mov r1, b
 …
 mov r7, h
-// Push remaining arguments right-to-left
+// 剩余两个参数按右→左依次压栈
 mov t0, i
 push t0
 mov t0, j
 push t0
 call foo
-// Clean up 2 pushed arguments
+// 清理 2 个参数
 pop
 pop
-```
+````
 
 ---
 
-### 2. Return Values
+### 2. 返回值
 
-* **Single return value** is placed in the `rax` register (one of the general-purpose registers).
-* **Large data or structs**: rewrite the function signature from `AnyStruct foo()` to `void foo(AnyStruct* out_ptr, ...)`, where the caller allocates memory and passes its pointer in `r0`.
+* **单值返回** 放在寄存器 `rax`（通用寄存器之一）。
+* **大数据或结构体**：请改写为 `void foo(AnyStruct* out_ptr, …)`，由调用者分配内存并将指针传入 `r0`。
 
-Example:
+示例：
 
 ```mcasm
-// Single return value example
-two:add:
-    // compute a + b
+// 单值返回示例
+addTwo:
+    // a + b
     add r0, r1    // r0 = r0 + r1
-    mov rax, r0   // return value in rax
+    mov rax, r0   // 返回值
     ret
 
-// Struct return rewrite example
-// Original signature: AnyStruct foo()
-// Rewrite to: void foo(AnyStruct* dest)
+// 结构体返回改写示例
+// 原签名：AnyStruct foo()
+// 改为：void foo(AnyStruct* dest)
 foo:
-    // dest pointer in r0, write fields as needed
+    // dest 指针在 r0，按需写入内存
     mov [r0 + 0], field1
     mov [r0 + 1], field2
     ret
@@ -59,29 +58,29 @@ foo:
 
 ---
 
-### 3. Stack Frame & Cleanup
+### 3. 栈帧与清理
 
-* By default, mcasm does **not** create a complex stack frame:
+* 默认不创建复杂栈帧：
 
-  * It **does not** automatically save the return address or caller-saved registers.
-  * If you need to save registers, use `push` at the entry and `pop` before `ret`.
+  * **不自动保存**返回地址，也不隐式保存 caller-saved 寄存器。
+  * 如需保存，请在函数入口使用 `push`，在出口处 `pop`。
 
-* **Caller Cleanup**:
+* **调用者清理**：
 
-  * Any arguments or temporaries pushed by the caller must be cleaned up by the caller with `pop` or `add rsp, N` after the `call`.
+  * 所有通过 `push` 的参数或临时数据，由调用者负责在 `call` 后使用 `pop` 恢复。
 
-Example:
+示例：
 
 ```mcasm
 with_stack:
-    // Preserve a callee-saved register
+    // 保护调用者寄存器
     push x0
-    // Allocate 16 bytes of local space
+    // 局部临时区
     sub rsp, 16
 
-    // ... function logic ...
+    // ……函数逻辑……
 
-    // Restore stack and registers
+    // 恢复栈
     add rsp, 16
     pop x0
     ret

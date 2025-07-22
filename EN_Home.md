@@ -30,6 +30,6 @@ This Wiki provides detailed documentation on `clang-mc`’s core architecture, a
 
 `clang-mc` is still in early development. Contributions to documentation and code are welcome!
 
-If you have any questions, please open an [[Issue](https://github.com/xia-mc/clang-mc/issues)](https://github.com/xia-mc/clang-mc/issues).
+If you have any questions, please open an [Issue](https://github.com/xia-mc/clang-mc/issues).
 
 Happy coding! 🚀

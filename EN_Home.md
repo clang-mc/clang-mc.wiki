@@ -16,7 +16,7 @@ This Wiki provides detailed documentation on `clang-mc`’s core architecture, a
 
 ### 🔹 Standard Library
 
-* [Standard Library API](EN_Method-Doc)
+* [Standard Library](EN_Stdlib)
 
 ### 🔹 C/C++ Integration
 

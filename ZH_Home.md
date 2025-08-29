@@ -13,8 +13,9 @@
 - [栈约定](ZH_Stack-Convention)
 - [内存模型](ZH_Memory-Management)
 
-### 🔹 标准库
-- [标准库 API](ZH_Method-Doc)
+### 🔹 mcasm 汇编
+- [指令集](ZH_Instruction-Set)
+- [标准库](ZH_Stdlib)
 
 ### 🔹 使用 C/C++ 进行开发
 - 计划添加

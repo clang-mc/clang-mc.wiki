@@ -65,4 +65,22 @@ idkWhatImDoing:
 
 `"r"(x)` 是输入值。若模板需要把它写入 storage，应把占位符用在值位置，例如 `data modify storage demo:state n set value %0`。把输入值拼到 `scoreboard players get %0 vm_regs` 会把数值误当成计分项名称。需要写入编译器分配的输出寄存器时使用输出约束 `"=r"`。
 
+模板中的 `function` 还可能改写固定寄存器。Clang 只看约束，无法从命令文本推断被调用函数的副作用。下面的 `std:input/length` 将长度写入 `rax`，因此除了声明接收长度的输出，还要把 `rax` 列入破坏列表。这个示例在没有输入时返回 0。
+
+```c
+int main(void) {
+    int len;
+    __asm__ volatile (
+        "inline function std:input/length\n"
+        "inline scoreboard players operation %0 vm_regs = rax vm_regs"
+        : "=r"(len)
+        :
+        : "rax"
+    );
+    return len;
+}
+```
+
+例如在 `malloc` 之后调用 `std:_internal/nbt_alloc`，指针和新槽号都可能通过 `rax` 返回。漏写破坏列表会让编译器以为指针仍然可用。新分配的第一个槽号通常为 0，这时调用者可能把有效对象误判为空指针。可用 `libmc_nbt_heap_probe_o0` 和 `libmc_say_trace_o0` 复测。
+
 不要把 `s0` 到 `s4`、`ls0` 或未经声明的临时寄存器当作跨调用存储。`x14` 和 `x15` 在需要局部重新对齐或变长栈的函数中可能被用作帧基址。另见[调用约定](ZH_Calling-Convention)。

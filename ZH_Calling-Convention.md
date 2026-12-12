@@ -1,87 +1,41 @@
-[< 返回](ZH_Home)
+[中文目录](ZH_Home) · [寄存器](ZH_Register-Convention) · [栈](ZH_Stack-Convention)
+
 # 调用约定
 
-本节定义 mcasm 函数的参数传递与返回值规则，以及栈的使用方式。
+## 参数与返回
 
----
-
-### 1. 参数传递
-
-- 提供 **8 个参数寄存器**：`r0`、`r1` … `r7`。  
-- 第 1 个参数放 `r0`，第 2 个放 `r1`，以此类推。  
-- 如果实参超过 8 个，则从第 9 个开始**按右→左顺序**压入栈，由调用者在调用后清理。
-
-示例：调用 `foo(a,b,c,d,e,f,g,h,i,j)` 时，  
-```mcasm
-// 前 8 个放寄存器
-mov r0, a
-mov r1, b
-…
-mov r7, h
-// 剩余两个参数按右→左依次压栈
-mov t0, i
-push t0
-mov t0, j
-push t0
-call foo
-// 清理 2 个参数
-pop
-pop
-````
-
----
-
-### 2. 返回值
-
-* **单值返回** 放在寄存器 `rax`（通用寄存器之一）。
-* **大数据或结构体**：请改写为 `void foo(AnyStruct* out_ptr, …)`，由调用者分配内存并将指针传入 `r0`。
-
-示例：
+按 32 位字分配参数，前八个字放 `r0` 到 `r7`。更多参数由调用方分配栈空间，额外的第一个字在被调函数入口处的 `[rsp]`。返回后调用方回收这部分空间。宽参数、隐藏的结构体返回地址等都会影响后续参数的位置。
 
 ```mcasm
-// 单值返回示例
-addTwo:
-    // a + b
-    add r0, r1    // r0 = r0 + r1
-    mov rax, r0   // 返回值
+// 已经设置 r0 到 r7，继续传入第九、第十个 int
+sub rsp, 2
+mov [rsp], 9
+mov [rsp+1], 10
+call sum_ten
+add rsp, 2
+```
+
+32 位结果放在 `rax`。64 位标量的低字在 `rax`，高字在 `t0`。结构体或特殊类型应检查配套 Clang 产生的 LLVM IR 中的 `sret`、`byval` 和最终汇编。手写接口可显式传输出指针，按[数据指针规则](ZH_C-ABI-v2)换算地址。
+
+## 可变参数
+
+遵守 C 的默认参数提升。可变参数函数会把尚未用于固定形参的参数寄存器保存到连续区域，紧邻来访的栈参数。`va_list` 使用字节地址。每个 32 位字前进 4 字节，64 位占两个字。使用 `va_start`、`va_arg`、`va_copy` 和 `va_end`，避免依赖某次编译中的栈偏移。
+
+## 调用与回调
+
+`call label` 使用静态目标。`movd r1, label` 得到当前 VM 的函数 ID，`calld r1` 动态调用它。C 模式下编号 0 保留给空函数指针。编号只在当前 VM 初始化周期内有效，不能按数据指针解引用。
+
+```mcasm
+api demo:callback:
+    movd r1, increment
+    mov r0, 8
+    calld r1
     ret
 
-// 结构体返回改写示例
-// 原签名：AnyStruct foo()
-// 改为：void foo(AnyStruct* dest)
-foo:
-    // dest 指针在 r0，按需写入内存
-    mov [r0 + 0], field1
-    mov [r0 + 1], field2
+increment:
+    mov rax, r0
+    add rax, 1
     ret
 ```
 
----
-
-### 3. 栈帧与清理
-
-* 默认不创建复杂栈帧：
-
-  * **不自动保存**返回地址，也不隐式保存 caller-saved 寄存器。
-  * 如需保存，请在函数入口使用 `push`，在出口处 `pop`。
-
-* **调用者清理**：
-
-  * 所有通过 `push` 的参数或临时数据，由调用者负责在 `call` 后使用 `pop` 恢复。
-
-示例：
-
-```mcasm
-with_stack:
-    // 保护调用者寄存器
-    push x0
-    // 局部临时区
-    sub rsp, 16
-
-    // ……函数逻辑……
-
-    // 恢复栈
-    add rsp, 16
-    pop x0
-    ret
-```
+调用方若要在返回后继续使用参数寄存器或临时寄存器的旧值，应显式保存。被调方使用 `x0` 到 `x15` 时需恢复它们。`ret` 结束当前过程。Minecraft 的函数命令返回值与 C 的 `rax` 应分开检查。

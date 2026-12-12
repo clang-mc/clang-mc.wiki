@@ -1,56 +1,31 @@
-[< 返回](ZH_Home)
-# 概述
+[中文目录](ZH_Home)
 
-**clang‑mc** 是一个专为 Minecraft 数据包开发设计的编译工具链，旨在提供更高效、更易维护的开发环境，并附带标准库来减少重复实现常见功能。
+# 工具链概述
 
----
+`clang -target mcasm` 使用项目的 LLVM 后端，负责 C 类型、优化、调用约定和指令选择。`clang-mc` 读取 Mcasm，负责预处理、验证、生成函数、链接运行时及输出数据包。
 
-### 1. 背景与动机
+| 阶段 | 输入与输出 | 排查位置 |
+| --- | --- | --- |
+| Clang | C → LLVM IR | 用 `-S -emit-llvm` 检查 DataLayout、字段偏移和模块标记 |
+| LLVM Mcasm | LLVM IR → `.mcasm` | 查看 `cabi 2`、`static`、`cinit`、`movd` 和访存 |
+| 汇编与优化 | `.mcasm` → IR → `.mcfunction` | `clang-mc -E` 输出 `.mci`。用 `-g` 保留可读内部函数名 |
+| 加载与链接 | 函数、资源、标签 → 数据包 | 用 `-B` 指定解包目录，按[启动顺序](ZH_Runtime)检查实际产物 |
 
-Minecraft 数据包（Datapack）开发长期面临以下痛点：
+## 优化级别
 
-- **缺乏现代编程语言特性**  
-  字符串处理、浮点运算、大整数运算等都非常困难。  
-- **代码组织混乱**  
-  依赖大量手写 `/execute`、`scoreboard` 和多个 `.mcfunction` 文件来模拟流程控制、参数传递，难以复用与扩展。  
-- **维护成本高**  
-  项目成长后，文件碎片化严重，修改一处逻辑常常需跨多个文件。
+两阶段可以独立指定级别。`clang -O3 -S` 只设置 LLVM 的优化，后续仍要给 `clang-mc` 传选项。
 
-本项目目标是在保留 mcfunction 平台兼容性的前提下，引入 **汇编风格 DSL（mcasm）** 与 **可选标准库**，缓解上述问题。
+| clang-mc | 行为 |
+| --- | --- |
+| `-O0` | 默认。保留便于追踪的控制流 |
+| `-O1` | 优化 Mcasm IR，清理未引用的静态数据，重命名内部函数 |
+| `-O2` | 再优化生成的命令和函数，可合并或移除未使用路径 |
+| `-g` | 保留调试信息并抑制内部函数重命名。其他优化仍按级别执行 |
 
----
+`--enable-obf` 单独控制 IR 级混淆。`api` 入口适用于外部直接调用。仅由另一数据包或动态字符串引用的 `export` 名称可能被裁剪。标签写法见[指令集](ZH_Instruction-Set)。
 
-### 2. 核心组件
+## 运行时边界
 
-- **clang‑mc 编译器**  
-  将 `.mcasm` 源码编译为 Minecraft 标准数据包（`.mcfunction` + `pack.mcmeta` + 资源文件）。
+运行库使用目标版本对应的资源。`std:vm` 和 `vm_regs` 是共享状态，加载另一份带初始化逻辑的数据包可能重置它们。依赖共享指针的模块应打进同一数据包，调试时只在测试世界启用一份完整运行时。
 
-- **基础运行时**  
-  一组不可剔除、对 mcasm 层透明的 API，用于管理内存、寄存器、静态数据。所有由 clang‑mc 生成的数据包均共用同一个运行时实例，支持跨包互操作。
-
-- **标准库**  
-  如 `malloc`、`free`、`Int_ToString`、`print` 等，放在头文件中，需在 `.mcasm` 中通过 `#include` 引入；不引入则不包含库代码。
-
----
-
-### 3. 亮点
-
-1. **复杂逻辑**：需要循环、条件、函数调用等结构化控制流时，使用 mcasm 能获得类似底层汇编的编程体验，而无需在多个 mcfunction 文件中跳来跳去。
-2. **静态数据**：借助 `static` 语法糖统一管理常量数组、字符串，避免手动维护 storage/scoreboard。  
-3. **内存模型**：使用完善的内存模型，像 x86 一样自由的操作统一内存空间，而无需管理大量临时 storage/scoreboard。
-
----
-
-### 4. Hello World 示例
-
-```mcasm
-#include "stdio"
-
-api demo:hello:
-    // 调用标准库 print 打印字符串
-    mov r0, greeting
-    call print
-    ret
-
-static greeting "Hello, World!"
-```
+下一步可以[编译示例](ZH_Quick-Start)或[从源码构建](ZH_Build-and-Test)。

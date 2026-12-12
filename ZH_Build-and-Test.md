@@ -1,0 +1,56 @@
+[中文目录](ZH_Home) · [快速开始](ZH_Quick-Start)
+
+# 从源码构建与测试
+
+## 工具准备
+
+Windows 需要 C++20 编译环境、CMake、Ninja、xmake 3.0+、xrepo、Python 3 和 Git Bash。请使用项目的 [LLVM 分支](https://github.com/clang-mc/llvm-project)。两仓提交需要匹配，可在 clang-mc 的 `.github/actions/setup-mcasm-clang/action.yml` 查看 `revision` 的默认值。
+
+下例在已设置编译环境的 PowerShell 中执行，按本机目录调整变量。
+
+```powershell
+$root = "D:/clang-mc"
+$llvm = "D:/llvm-project"
+$out = "D:/build/mcasm-llvm"
+cmake -G Ninja -S "$llvm/llvm" -B $out -DCMAKE_BUILD_TYPE=Release -DLLVM_ENABLE_PROJECTS=clang -DLLVM_TARGETS_TO_BUILD=Mcasm -DLLVM_NATIVE_ARCH=Mcasm -DLLVM_DEFAULT_TARGET_TRIPLE=mcasm
+cmake --build $out --target clang llc opt llvm-link clang-resource-headers
+Set-Location $root
+New-Item -ItemType Directory -Force build/bin | Out-Null
+foreach ($tool in "clang","llc","opt","llvm-link") {
+    Copy-Item "$out/bin/$tool.exe" build/bin/
+}
+xmake f -p windows -m release --toolchain=clang-cl -a x64 -y
+```
+
+## 同步运行库
+
+从 `src/resources` 运行脚本。ABI 或后端更新时重建所有层，确认每一步退出码为零。生成文件应由源代码重新生成。
+
+```powershell
+Set-Location "$root/src/resources"
+foreach ($lib in "compiler-rt","libc","libmc","crt") {
+    bash "./build_$lib.sh"
+    if ($LASTEXITCODE -ne 0) { throw "Failed to build $lib" }
+}
+Set-Location $root
+xmake
+```
+
+核对 `src/resources/include/_ll_*.mch` 和实际运行使用的 `build/include`，以及 `build/lib/mcasm` 下的位码。`_ll_std.mch` 是手工维护的运行库入口。修改 `src` 后应重新执行 `xmake`。测试程序请放在 `run` 下的独立目录。
+
+## 验证
+
+| 命令 | 检查内容 |
+| --- | --- |
+| `xmake run clang-mc-unit` | C++ 单元测试 |
+| `python tests/run_fast_tests.py` | 无服务器测试，含 IR、静态数据、资源、优化及 ABI 编译矩阵 |
+| `python tests/run_memory_abi_tests.py` | 1、2、4、8 字节对齐和四档 LLVM 优化，每次编译上限 10 秒 |
+| `python tests/run_memory_abi_tests.py --interp D:/McfInterp --host-cc C:/LLVM/bin/clang.exe --lto` | 使用宿主 Clang 生成对照结果，在 McfInterp 执行实际数据包，包含完整 LTO |
+| `python tests/run_datapack_tests.py --validate-only` | 检查用例清单和期望值，无需服务器 |
+| `python tests/run_datapack_tests.py --case memory_abi_v2` | 在配置好的专用测试服务器执行两档 ABI 回归 |
+
+宿主编译器必须能生成本机可执行文件。差分结果和各项日志保存在 `run/memory-abi`。解释器按生成的计划顺序执行初始化，无法替代真实服务器的命令解析、调度、文本和实体行为。
+
+在 LLVM 构建目录准备好 `FileCheck` 等测试工具后，可运行 `python "$out/bin/llvm-lit.py" -v --timeout=15 "$llvm/llvm/test/CodeGen/Mcasm" "$llvm/clang/test/CodeGen/mcasm-abi.c"`。
+
+服务器套件使用 `run/server`，需要单独的 Fabric 测试世界、Carpet 和本机 RCON。套件会管理服务进程并替换测试包。请勿指向正在使用的世界。详见[加载与排错](ZH_Runtime)。

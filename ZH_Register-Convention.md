@@ -35,8 +35,9 @@ idkWhatImDoing:
 
 | 寄存器   | 含义      |
 | ----- | ------- |
-| `rsp` | 栈顶指针    |
-| `shp` | 堆大小指针   |
+| `rsp` | 栈顶的物理槽号，初始值 16384 |
+| `rax` | 标量返回值或宽返回值的低 32 位。高 32 位用 `t0` |
+| `shp` | 静态区下一个空槽，详见[内存模型](ZH_Memory-Management) |
 
 > **注意**：特殊寄存器不支持 `push`/`pop` 操作。
 
@@ -59,3 +60,9 @@ idkWhatImDoing:
 | `storage std:vm ls0` | LLVM 专用临时 storage，永久保留 |
 
 `std:vm ls0` 中的 `ls` 表示 *llvm-saved storage*。该 storage 只允许 LLVM 后端在生成代码时使用；用户代码、内联汇编、运行时支持代码和标准库实现都不应读写、清空或复用它，也不应依赖其中保存的任何内容。
+
+## 内联汇编边界
+
+`"r"(x)` 是输入值。若模板需要把它写入 storage，应把占位符用在值位置，例如 `data modify storage demo:state n set value %0`。把输入值拼到 `scoreboard players get %0 vm_regs` 会把数值误当成计分项名称。需要写入编译器分配的输出寄存器时使用输出约束 `"=r"`。
+
+不要把 `s0` 到 `s4`、`ls0` 或未经声明的临时寄存器当作跨调用存储。`x14` 和 `x15` 在需要局部重新对齐或变长栈的函数中可能被用作帧基址。另见[调用约定](ZH_Calling-Convention)。

@@ -50,7 +50,9 @@ xmake
 | `python tests/run_datapack_tests.py --validate-only` | 检查用例清单和期望值，无需服务器 |
 | `python tests/run_datapack_tests.py --case memory_abi_v2` | 在配置好的专用测试服务器执行两档 ABI 回归 |
 
-宿主编译器必须能生成本机可执行文件。差分结果和各项日志保存在 `run/memory-abi`。解释器按生成的计划顺序执行初始化，无法替代真实服务器的命令解析、调度、文本和实体行为。
+宿主编译器必须能生成本机可执行文件。额外的内联测试对每个长度强制使用 `__builtin_memcpy_inline` 和 `__builtin_memset_inline`，再经函数指针调用 libc，分别检查目标区域和两侧字节。
+
+差分结果和各项日志保存在 `run/memory-abi`。解释器按生成的计划顺序执行初始化，无法替代真实服务器的命令解析、调度、文本和实体行为。
 
 性能记录在 `run/memory-profile/summary.json`。先按调度顺序执行初始化，再分别调用导出的函数。动态命令数不计启动开销。代码规模按本次访问过的函数体各计一次，栈峰值按调用期间 `rsp` 的最大降幅计算。静态槽数分为当前翻译单元和包含运行库的整个包。每个槽为 4 字节。CoreMark 只运行一次迭代并检查 CRC，不能据此给出正式跑分。
 

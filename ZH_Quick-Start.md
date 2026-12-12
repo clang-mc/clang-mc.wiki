@@ -31,7 +31,7 @@ int main(void) {
 & $asm -N demo --mc-version 1.21.4 -O2 -B pack -o demo main.mcasm
 ```
 
-将 `demo.zip` 放到测试世界的 `datapacks` 目录。进服后执行 `/reload`，等待加载和定时启动完成，再运行 `/scoreboard players get rax vm_regs`，应得到 42。若目标为 26.3，把 `--mc-version` 的值替换成 `26.3`。Windows 上更新已加载的 zip 前先停服。
+将 `demo.zip` 放到测试世界的 `datapacks` 目录。进服后执行 `/reload`，等待加载和定时启动完成，再运行 `/scoreboard players get rax vm_regs`，应得到 42。若目标为 26.3，把 `--mc-version` 的值替换成 `26.3`。Windows 上更新已加载的 zip 前先停服。使用 26.3 的对话框或启动时运行大型程序时，请先按[首次安装说明](ZH_Runtime)准备世界。
 
 ## 用 Mcasm 导出入口
 

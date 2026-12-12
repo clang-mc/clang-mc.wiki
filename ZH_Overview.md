@@ -46,7 +46,7 @@ Minecraft 数据包（Datapack）开发长期面临以下痛点：
 ```mcasm
 #include "stdio"
 
-export demo:hello:
+api demo:hello:
     // 调用标准库 print 打印字符串
     mov r0, greeting
     call print

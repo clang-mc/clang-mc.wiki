@@ -45,12 +45,15 @@ xmake
 | `xmake run clang-mc-unit` | C++ 单元测试 |
 | `python tests/run_fast_tests.py` | 无服务器测试，含 IR、静态数据、资源、优化及 ABI 编译矩阵 |
 | `python tests/run_memory_abi_tests.py` | 1、2、4、8 字节对齐和四档 LLVM 优化，每次编译上限 10 秒 |
-| `python tests/run_memory_abi_tests.py --interp D:/McfInterp --host-cc C:/LLVM/bin/clang.exe --lto` | 使用宿主 Clang 生成对照结果，在 McfInterp 执行实际数据包，包含完整 LTO |
+| `python tests/run_memory_abi_tests.py --interp D:/McfInterp --host-cc C:/LLVM/bin/clang.exe --lto` | 比较固定种子的访存和分配器、字符串测试，运行 NBT、引用释放和完整 LTO 用例 |
+| `python benchmark/measure_memory_abi.py --interp D:/McfInterp` | 比较整数循环、复制、字符串、格式化与 CoreMark 的命令数、代码行数及内存用量 |
 | `python tests/run_datapack_tests.py --validate-only` | 检查用例清单和期望值，无需服务器 |
 | `python tests/run_datapack_tests.py --case memory_abi_v2` | 在配置好的专用测试服务器执行两档 ABI 回归 |
 
 宿主编译器必须能生成本机可执行文件。差分结果和各项日志保存在 `run/memory-abi`。解释器按生成的计划顺序执行初始化，无法替代真实服务器的命令解析、调度、文本和实体行为。
 
-在 LLVM 构建目录准备好 `FileCheck` 等测试工具后，可运行 `python "$out/bin/llvm-lit.py" -v --timeout=15 "$llvm/llvm/test/CodeGen/Mcasm" "$llvm/clang/test/CodeGen/mcasm-abi.c"`。
+性能记录在 `run/memory-profile/summary.json`。先按调度顺序执行初始化，再分别调用导出的函数。动态命令数不计启动开销。代码规模按本次访问过的函数体各计一次，栈峰值按调用期间 `rsp` 的最大降幅计算。静态槽数分为当前翻译单元和包含运行库的整个包。每个槽为 4 字节。CoreMark 只运行一次迭代并检查 CRC，不能据此给出正式跑分。
+
+在 LLVM 构建目录准备好 `FileCheck` 等测试工具后，可运行 `python "$out/bin/llvm-lit.py" -v --timeout=10 "$llvm/llvm/test/CodeGen/Mcasm" "$llvm/clang/test/CodeGen/mcasm-abi.c"`。
 
 服务器套件使用 `run/server`，需要单独的 Fabric 测试世界、Carpet 和本机 RCON。套件会管理服务进程并替换测试包。请勿指向正在使用的世界。详见[加载与排错](ZH_Runtime)。

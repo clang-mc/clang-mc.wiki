@@ -42,6 +42,24 @@ e-p:32:32-i8:8:8-i16:16:16-i32:32:32-i64:32-f32:32-f64:32-a:0:32-n32
 
 `volatile` 约束访存的可观察次序。跨槽访问和读改写不提供原子性。C 源码要遵守对象对齐与别名规则，读任意字节串可以用 `memcpy` 复制到正确对齐的对象。
 
+## 在内联汇编边界换算地址
+
+引入 `<mcasm_memory.h>`。对有效数据指针，`mcasm_slot_of(p)` 给出物理槽号，`mcasm_lane_of(p)` 给出 0 到 3 的字节位置，`mcasm_slot_base(slot)` 返回该槽首字节的 C 指针。它们只进行地址换算，不修改存储。以下代码用一个对齐的数组验证这三个操作。
+
+```c
+#include <mcasm_memory.h>
+
+int main(void) {
+    _Alignas(4) unsigned char a[] = {65, 66, 67, 68};
+    unsigned char *p = a + 2;
+    uintptr_t slot = mcasm_slot_of(p);
+    unsigned lane = mcasm_lane_of(p);
+    return lane == 2 && mcasm_slot_base(slot)[lane] == 67 ? 0 : 1;
+}
+```
+
+写入一个槽会改变它的全部四个字节。仅需修改其中一个字节时优先在 C 中通过 `unsigned char *` 写入。不要对函数 ID、字符串池或 NBT 池的编号做这种换算。涉及固定寄存器时请参照[内联汇编边界](ZH_Register-Convention)。
+
 ## 静态指针和多文件
 
 `static` 定义物理槽，`cinit` 保存需要在装载时计算的指针。先放置所有输入的静态数据，再执行各段修正。数据地址按 `符号槽号 × 4 + 字节偏移` 计算。函数指针通过 `movd` 取得。含指针的库即使没有 `main` 也可以有初始化段。

@@ -41,11 +41,18 @@ api demo:read_second:
 分配采用首次适配，可以拆分足够大的空闲块。`free` 会合并相邻空闲块，`free(NULL)` 无操作。`calloc` 检查乘法溢出并清零。扩大分配时用临时指针接住 `realloc` 的返回值，失败时原分配仍有效。
 
 ```c
-unsigned char *p = malloc(13);
-if (!p) return 1;
-unsigned char *next = realloc(p, 52);
-if (!next) { free(p); return 2; }
-free(next);
+#include <stdlib.h>
+
+int main(void) {
+    unsigned char *p = malloc(13);
+    if (!p) return 1;
+    p[12] = 0xfe;
+    unsigned char *next = realloc(p, 52);
+    if (!next) { free(p); return 2; }
+    int result = next[12] == 0xfe ? 0 : 3;
+    free(next);
+    return result;
+}
 ```
 
 检查堆内容时可用 `/data get storage std:vm heap[16384]`。这里只展示一个物理槽。排查坏指针还要同时记录槽内偏移及读写宽度。

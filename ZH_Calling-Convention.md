@@ -6,13 +6,21 @@
 
 按 32 位字分配参数，前八个字放 `r0` 到 `r7`。更多参数由调用方分配栈空间，额外的第一个字在被调函数入口处的 `[rsp]`。返回后调用方回收这部分空间。宽参数、隐藏的结构体返回地址等都会影响后续参数的位置。
 
+`demo:stack_arguments` 只演示第九和第十个字的位置，不读取前八个参数。直接调用它后 `rax` 为 19。
+
 ```mcasm
-// 已经设置 r0 到 r7，继续传入第九、第十个 int
-sub rsp, 2
-mov [rsp], 9
-mov [rsp+1], 10
-call sum_ten
-add rsp, 2
+api demo:stack_arguments:
+    sub rsp, 2
+    mov [rsp], 9
+    mov [rsp+1], 10
+    call add_stack_words
+    add rsp, 2
+    ret
+
+add_stack_words:
+    mov rax, [rsp]
+    add rax, [rsp+1]
+    ret
 ```
 
 32 位结果放在 `rax`。64 位标量的低字在 `rax`，高字在 `t0`。结构体或特殊类型应检查配套 Clang 产生的 LLVM IR 中的 `sret`、`byval` 和最终汇编。手写接口可显式传输出指针，按[数据指针规则](ZH_C-ABI-v2)换算地址。
@@ -41,3 +49,21 @@ increment:
 ```
 
 调用方若要在返回后继续使用参数寄存器或临时寄存器的旧值，应显式保存。被调方使用 `x0` 到 `x15` 时需恢复它们。`ret` 结束当前过程。Minecraft 的函数命令返回值与 C 的 `rax` 应分开检查。
+
+## 函数别名与函数指针
+
+同一翻译单元中，直接指向函数的别名与原函数共享回调编号。静态初始化、取地址和间接调用都遵守这一规则。数据对象的别名仍得到字节地址。后端把简单别名生成为预处理宏，两个名称都要能写成宏标识符。涉及跨文件导出时，优先使用[明确的导入和导出声明](ZH_Quick-Start)。
+
+```c
+typedef int (*callback)(int);
+static int increment(int n) { return n + 1; }
+static int alias_inc(int) __attribute__((alias("increment")));
+static callback volatile saved = alias_inc;
+
+int main(void) {
+    if (!saved || saved != increment) return 1;
+    return saved(41) == 42 ? 0 : 2;
+}
+```
+
+可用 `-O0 -S` 查看汇编。`cinit` 中的 `movd` 取得函数编号。加载后 `saved` 与 `increment` 一致，间接调用得到 42，`main` 返回 0。

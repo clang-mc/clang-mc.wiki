@@ -2,7 +2,7 @@
 
 # 工具链概述
 
-`clang -target mcasm` 使用项目的 LLVM 后端，负责 C 类型、优化、调用约定和指令选择。`clang-mc` 读取 Mcasm，负责预处理、验证、生成函数、链接运行时及输出数据包。
+`clang -target mcasm` 使用项目的 LLVM 后端，负责 C 类型、优化、调用约定和指令选择。`clang-mc` 读取 Mcasm，负责[预处理](ZH_Preprocessor)、验证、生成函数、链接运行时及输出数据包。
 
 | 阶段 | 输入与输出 | 排查位置 |
 | --- | --- | --- |

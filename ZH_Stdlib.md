@@ -52,6 +52,6 @@ int main(void) {
 - `_ll_std.mch` 引入底层算术等支持。compiler-rt 处理后端所需的宽整数和浮点辅助操作。
 - `_ll_libc.mch` 与 `_ll_libmc.mch` 是运行库源代码的汇编产物。完整 LTO 使用对应的 `.bc`，避免再次包含同一份实现。
 - `_ll_crt.mch` 提供 C 的 `_start`，调用 `main(0, NULL)`。数据包启动过程见[运行时](ZH_Runtime)。
-- `src/resources/assets/stdlib` 提供链接到包中的 Minecraft 运行时资源。使用 `--mc-version` 选择目标版本。
+- `src/resources/assets/stdlib` 提供链接到包中的 Minecraft 运行时资源。省略版本时，由[兼容包](ZH_Compatibility)的覆盖目录提供对应实现。
 
 修改 C 库后按[构建顺序](ZH_Build-and-Test)刷新产物。生成的命令绑定由 `tools/commands` 维护。

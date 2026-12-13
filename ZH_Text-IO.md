@@ -21,6 +21,8 @@ int main(void) {
 
 ## 输入模式
 
+普通常量输入不会引入原生对话框依赖。使用动态选择器或自定义模式时，请核对[最低游戏版本](ZH_Compatibility)。
+
 | 选择器 | 数据来源 |
 | --- | --- |
 | `SCANF_BUFFER` | 已准备好的 `std:vm input.text` |

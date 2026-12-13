@@ -32,6 +32,7 @@
 准备好配套工具链后，把[第一个程序](ZH_Quick-Start)保存为 `hello.c`，运行 `clang hello.c` 即可生成 `a.zip`。
 
 - [从源码构建与测试](ZH_Build-and-Test)
+- [兼容数据包与版本选择](ZH_Compatibility)
 - [数据包加载与排错](ZH_Runtime)
 
 ---

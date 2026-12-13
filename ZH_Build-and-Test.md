@@ -58,7 +58,7 @@ clang -O2 -S hello.c -o hello.mcasm
 clang-mc -N demo --mc-version 1.21.4 -O2 -B pack -o demo hello.mcasm
 ```
 
-查看 `hello.mcasm`、`pack` 下的函数和最终的 `demo.zip`。用 `clang -### hello.c` 查看驱动将要调用的工具与参数。只有需要替换默认头文件搜索路径时，才需要自行组合 `-nostdinc` 和 `-I`。
+上例显式指定单一版本，便于逐个检查文件。去掉 `--mc-version 1.21.4` 即可测试[兼容包](ZH_Compatibility)。查看 `hello.mcasm`、`pack` 下的函数和最终的 `demo.zip`。用 `clang -### hello.c` 查看驱动将要调用的工具与参数。只有需要替换默认头文件搜索路径时，才需要自行组合 `-nostdinc` 和 `-I`。
 
 ## 多文件与 LTO
 
@@ -76,6 +76,8 @@ clang -O2 -flto main.c helper.c -o demo.zip
 | --- | --- |
 | `xmake run clang-mc-unit` | C++ 单元测试 |
 | `python tests/run_fast_tests.py` | 无服务器测试，含 IR、静态数据、资源、优化及 ABI 编译矩阵 |
+| `python tests/run_input_tests.py` | 比较兼容包与显式版本的运行库文件，覆盖三档优化、版本选择及自带资源 |
+| `python tests/run_sched_tests.py` | 检查计时器、调度器、标签合并与最低版本 |
 | `python tests/run_memory_abi_tests.py` | 1、2、4、8 字节对齐和四档 LLVM 优化，每次编译上限 10 秒 |
 | `python tests/run_memory_abi_tests.py --interp D:/McfInterp --host-cc C:/LLVM/bin/clang.exe --lto` | 比较固定种子的访存和分配器、字符串测试，运行 NBT、引用释放和完整 LTO 用例 |
 | `python benchmark/measure_memory_abi.py --interp D:/McfInterp` | 比较整数循环、复制、字符串、格式化与 CoreMark 的命令数、代码行数及内存用量 |

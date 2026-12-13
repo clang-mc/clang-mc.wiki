@@ -18,12 +18,12 @@ int main(void) {
 clang hello.c
 ```
 
-当前目录会生成 **`a.zip`**。将它放进 Minecraft Java 版 **1.21.4** 测试世界的 `datapacks` 目录，进入世界后执行 `/reload`。等几秒，聊天栏就会显示 **Hello, World!**。
+当前目录会生成 **`a.zip`**。将它放进 Minecraft Java 版测试世界的 `datapacks` 目录，进入世界后执行 `/reload`。等几秒，聊天栏就会显示 **Hello, World!**。
 
 ## 常见问题
 
 - **生成了可执行文件？** 用 `clang --version` 确认目标是 `mcasm`。若是系统 Clang，请将配套工具链的 `bin` 目录放到 `PATH` 最前面，详见[工具链设置](ZH_Build-and-Test#让终端找到配套的-clang)。
-- **使用其他游戏版本？** 目前省略版本会按 1.21.4 打包。使用 26.3 时运行 `clang -Xclang-mc=--mc-version -Xclang-mc=26.3 hello.c`，首次安装见[加载与排错](ZH_Runtime)。
+- **要指定游戏版本吗？** 使用支持[兼容数据包](ZH_Compatibility)的工具链时，Hello World 默认适用于 1.21.4 至 26.3。旧版工具链默认只为 1.21.4 打包。
 - **想换文件名？** 运行 `clang -o demo.zip hello.c`。Windows 上更新已加载的包前请先停服。
 
 ---

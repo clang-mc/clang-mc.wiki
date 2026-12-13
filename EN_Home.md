@@ -20,9 +20,9 @@ int main(void) {
 clang hello.c
 ```
 
-Move `a.zip` into your Minecraft Java Edition 1.21.4 world's `datapacks` folder. Join the world and run `/reload`. After a few seconds, you should see **Hello, World!** in chat.
+Move `a.zip` into your Minecraft Java Edition world's `datapacks` folder. Join the world and run `/reload`. After a few seconds, you should see **Hello, World!** in chat.
 
-For another version, pass it to the assembler through Clang, e.g. `clang -Xclang-mc=--mc-version -Xclang-mc=26.3 hello.c`. See [first-time setup](ZH_Runtime) for 26.3.
+With the [compatible pack](ZH_Compatibility) linker, this example targets 1.21.4 through 26.3. Older builds default to 1.21.4. To target one release, run `clang -Xclang-mc=--mc-version -Xclang-mc=26.3 hello.c`. See [first-time setup](ZH_Runtime) for 26.3.
 
 ## 📖 C ABI v2
 

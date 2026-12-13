@@ -1,10 +1,10 @@
-[中文目录](ZH_Home) · [构建与测试](ZH_Build-and-Test)
+[中文目录](ZH_Home) · [构建与测试](ZH_Build-and-Test) · [兼容数据包](ZH_Compatibility)
 
 # 数据包加载与排错
 
 ## 启动顺序
 
-1. 打开 `-B` 指定目录下的 `data/minecraft/tags/function/load.json`，查找本次构建生成的加载函数。名称可能随构建改变。
+1. 如果是[兼容包](ZH_Compatibility)，先按游戏的数据包格式选中相应覆盖目录。打开 `-B` 指定目录下的 `data/minecraft/tags/function/load.json`，查找本次构建生成的加载函数。名称可能随构建改变。
 2. 加载函数在 `1t` 调度 `std:init_vm`，初始化寄存器、堆、栈顶与动态调用池。使用时间功能的包可能还会调度 `std:time/init`。
 3. 若有静态数据或 C ABI 标记，同一时刻还会按登记顺序运行静态加载函数。C 模式把 `shp` 设为槽 16384，在函数 ID 池保留 0，再记录静态基址。构建器将槽值直接写入 `std:vm heap[...]`，推进 `shp`，随后调用各 `cinit`。
 4. 若存在 `_start`，加载函数在 `2t` 调度它。只有导出函数的包可以没有自动入口。等初始化结束后手动调用即可。

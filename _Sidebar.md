@@ -9,6 +9,7 @@ Please refer to the [Home](Home) page for the full documentation.
 ### 🚀 [快速开始](ZH_Quick-Start)
 
 - [从源码构建与测试](ZH_Build-and-Test)
+- [兼容数据包与版本选择](ZH_Compatibility)
 - [数据包加载与排错](ZH_Runtime)
 
 ### 🔹 核心架构

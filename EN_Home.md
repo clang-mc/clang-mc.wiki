@@ -1,24 +1,30 @@
-[Home](Home) · [中文目录](ZH_Home)
+[< Back](Home) · [简体中文](ZH_Home)
+# 🏗️ Clang-MC Wiki
 
-# Using clang-mc
+Clang-MC compiles C and Mcasm into Minecraft Java Edition datapacks. Install the [Mcasm Clang fork](https://github.com/clang-mc/llvm-project) together with the matching [assembler and runtime](https://github.com/clang-mc/clang-mc). Put the toolchain's `bin` directory first on your `PATH` and check that `clang --version` reports `Target: mcasm`.
 
-The project compiles C and Mcasm to Minecraft Java Edition datapacks. Use the [Mcasm LLVM fork](https://github.com/clang-mc/llvm-project) with the matching [assembler and runtime](https://github.com/clang-mc/clang-mc). The following example assumes a built Windows tree and ABI v2.
+## 🚀 Hello World
 
-Save this as `main.c` in a scratch directory.
+Save this as `hello.c`.
 
 ```c
-int main(void) { return 42; }
+#include <stdio.h>
+
+int main(void) {
+    puts("Hello, World!");
+    return 0;
+}
 ```
 
-Run these PowerShell commands from that directory. Set `$root` to your checkout.
-
-```powershell
-$root = "D:/clang-mc"
-& "$root/build/bin/clang.exe" -target mcasm -S -O2 main.c -o main.mcasm
-& "$root/build/bin/clang-mc.exe" -N demo --mc-version 1.21.4 -O2 -B pack -o demo main.mcasm
+```sh
+clang hello.c
 ```
 
-Place `demo.zip` in your test world's `datapacks` directory, run `/reload` and wait for the scheduled start. Check `/scoreboard players get rax vm_regs` for 42 and `/scoreboard players get rsp vm_regs` for 16384.
+Move `a.zip` into your Minecraft Java Edition 1.21.4 world's `datapacks` folder. Join the world and run `/reload`. After a few seconds, you should see **Hello, World!** in chat.
+
+For another version, pass it to the assembler through Clang, e.g. `clang -Xclang-mc=--mc-version -Xclang-mc=26.3 hello.c`. See [first-time setup](ZH_Runtime) for 26.3.
+
+## 📖 C ABI v2
 
 C data pointers count bytes. Raw Mcasm addresses and `rsp` count 32-bit slots. Divide a C data pointer by four to get its slot and take the remainder for the byte lane. Function pointers are opaque IDs. Rebuild all generated C assemblies, bitcode and runtime libraries together for ABI v2.
 

@@ -38,6 +38,38 @@ xmake
 
 核对 `src/resources/include/_ll_*.mch` 和实际运行使用的 `build/include`，以及 `build/lib/mcasm` 下的位码。`_ll_std.mch` 是手工维护的运行库入口。修改 `src` 后应重新执行 `xmake`。测试程序请放在 `run` 下的独立目录。
 
+## 让终端找到配套的 Clang
+
+如果终端还没有使用刚构建的工具链，在前面的 PowerShell 窗口中执行以下命令，设置只影响当前会话。
+
+```powershell
+$env:Path = "$root/build/bin;$env:Path"
+clang --version
+```
+
+确认输出含 `Target: mcasm`。保留 `build/bin` 和头文件、库目录的相对位置。驱动会查找 `clang-mc`、`build/include`、`build/libc/include` 和 `build/libmc/include`。若自行构建了支持多个目标的配套 Clang，默认目标不同，可用 `clang -target mcasm hello.c`。普通发行版的 Clang 需要先换成包含 Mcasm 后端的版本。
+
+## 分步调试
+
+[快速开始](ZH_Quick-Start)中的 `clang hello.c` 会自动完成编译和打包。要检查中间文件，请在 `hello.c` 所在目录分开执行两个阶段。
+
+```sh
+clang -O2 -S hello.c -o hello.mcasm
+clang-mc -N demo --mc-version 1.21.4 -O2 -B pack -o demo hello.mcasm
+```
+
+查看 `hello.mcasm`、`pack` 下的函数和最终的 `demo.zip`。用 `clang -### hello.c` 查看驱动将要调用的工具与参数。只有需要替换默认头文件搜索路径时，才需要自行组合 `-nostdinc` 和 `-I`。
+
+## 多文件与 LTO
+
+普通跨文件函数在定义侧写 `__declspec(dllexport) int answer(void)`，引用侧写 `__declspec(dllimport) int answer(void);`。配套驱动默认启用 `-fdeclspec`。导出的无参函数可以在加载后由 `/function _ll_shared:answer` 调用。若改用 LLVM 全程序链接，普通 C 声明也能跨文件解析。
+
+```powershell
+clang -O2 -flto main.c helper.c -o demo.zip
+```
+
+`-flto` 使用配套的 `llvm-link`、`opt` 和 `build/lib/mcasm/*.bc`。ThinLTO 暂不支持。`-nostdlib` 会跳过打包的库位码。普通多文件若重复带入完整库，会增加静态区占用。
+
 ## 验证
 
 | 命令 | 检查内容 |

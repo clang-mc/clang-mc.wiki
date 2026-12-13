@@ -1,6 +1,6 @@
-[中文目录](ZH_Home) · [文本输入与输出](ZH_Text-IO)
+[< 返回](ZH_Home) · [文本输入与输出](ZH_Text-IO)
 
-# 标准库与运行库
+# 标准库 API
 
 项目提供面向数据包的 C 库子集。查看接口时以同版本 `src/resources/libc/include` 和 `src/resources/libmc/include` 中的声明为准。
 

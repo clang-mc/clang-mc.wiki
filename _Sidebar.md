@@ -1,24 +1,30 @@
-## clang-mc
+# Clang-MC Wiki
 
-- [首页](Home) · [中文目录](ZH_Home)
-- [快速开始](ZH_Quick-Start)
-- [工具链与优化](ZH_Overview)
-- [构建与测试](ZH_Build-and-Test)
+Welcome to the **clang-mc** documentation!
 
-### C 与运行库
+Please refer to the [Home](Home) page for the full documentation.
 
-- [C ABI v2 与迁移](ZH_C-ABI-v2)
-- [标准库](ZH_Stdlib)
-- [文本输入与输出](ZH_Text-IO)
+[🌍 Home](Home) · [English](EN_Home) · [简体中文](ZH_Home)
+
+### 🚀 [快速开始](ZH_Quick-Start)
+
+- [从源码构建与测试](ZH_Build-and-Test)
 - [数据包加载与排错](ZH_Runtime)
 
-### Mcasm
+### 🔹 核心架构
+- [概述](ZH_Overview)
+- [调用约定](ZH_Calling-Convention)
+- [寄存器约定](ZH_Register-Convention)
+- [栈约定](ZH_Stack-Convention)
+- [内存模型](ZH_Memory-Management)
 
+### 🔹 mcasm 汇编
 - [预处理与头文件](ZH_Preprocessor)
 - [指令集](ZH_Instruction-Set)
-- [寄存器](ZH_Register-Convention)
-- [调用约定](ZH_Calling-Convention)
-- [栈](ZH_Stack-Convention)
-- [内存](ZH_Memory-Management)
+- [标准库](ZH_Stdlib)
 
-[English guide](EN_Home)
+### 🔹 使用 C/C++ 进行开发
+- [用 C 编写 Hello World](ZH_Quick-Start)
+- [C ABI v2 与旧项目迁移](ZH_C-ABI-v2)
+- [文本输入与输出](ZH_Text-IO)
+- [多文件编译与 LTO](ZH_Build-and-Test#多文件与-lto)

@@ -1,16 +1,43 @@
-[项目首页](Home) · [English](EN_Home)
+[< 返回](Home)
+# 🏗️ Clang-MC Wiki
 
-# clang-mc 中文文档
+欢迎来到 **Clang-MC Wiki**！
 
-| 任务 | 建议阅读 |
-| --- | --- |
-| 从 C 或 Mcasm 生成第一个数据包 | [快速开始](ZH_Quick-Start) |
-| 理解 Clang、clang-mc 和优化选项 | [工具链概述](ZH_Overview) |
-| 重建编译器与运行库、运行回归 | [构建与测试](ZH_Build-and-Test) |
-| 迁移旧 C 文件、读写结构体或函数指针 | [C ABI v2](ZH_C-ABI-v2) · [内存模型](ZH_Memory-Management) |
-| 打印消息、读取书和告示牌、使用字符串 | [标准库](ZH_Stdlib) · [文本输入与输出](ZH_Text-IO) |
-| 展开宏、引入汇编头文件、检查中间表示 | [预处理与头文件](ZH_Preprocessor) |
-| 写汇编或审阅编译结果 | [指令集](ZH_Instruction-Set) · [寄存器](ZH_Register-Convention) · [调用约定](ZH_Calling-Convention) · [栈](ZH_Stack-Convention) |
-| 定位加载、静态数据或运行错误 | [数据包加载与排错](ZH_Runtime) |
+本 Wiki 详细介绍 `clang-mc` 的核心架构、汇编语法、高级工具链使用等内容，帮助你快速上手 `clang-mc`。
 
-**版本提示**　这里的 C 示例要求配套的 ABI v2 工具链。若预定义宏 `__MCASM_ABI_VERSION__` 缺失，请先查阅[迁移说明](ZH_C-ABI-v2)。独立的手写 Mcasm 仍以槽寻址。
+## 📖 目录
+
+### 🔹 核心架构
+- [概述](ZH_Overview)
+- [调用约定](ZH_Calling-Convention)
+- [寄存器约定](ZH_Register-Convention)
+- [栈约定](ZH_Stack-Convention)
+- [内存模型](ZH_Memory-Management)
+
+### 🔹 mcasm 汇编
+- [预处理与头文件](ZH_Preprocessor)
+- [指令集](ZH_Instruction-Set)
+- [标准库](ZH_Stdlib)
+
+### 🔹 使用 C/C++ 进行开发
+- [用 C 编写 Hello World](ZH_Quick-Start)
+- [C ABI v2 与旧项目迁移](ZH_C-ABI-v2)
+- [文本输入与输出](ZH_Text-IO)
+- [多文件编译与 LTO](ZH_Build-and-Test#多文件与-lto)
+
+本节示例使用 C，工具链暂不提供完整的 C++ 标准库。
+
+## 🚀 快速开始
+
+准备好配套工具链后，把[第一个程序](ZH_Quick-Start)保存为 `hello.c`，运行 `clang hello.c` 即可生成 `a.zip`。
+
+- [从源码构建与测试](ZH_Build-and-Test)
+- [数据包加载与排错](ZH_Runtime)
+
+---
+
+`clang-mc` 仍处于早期开发阶段，欢迎贡献文档和代码！
+
+如有问题，请提交 [Issue](https://github.com/clang-mc/clang-mc/issues)。
+
+祝你开发愉快！🚀

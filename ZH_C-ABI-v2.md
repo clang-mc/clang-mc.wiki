@@ -64,4 +64,4 @@ int main(void) {
 
 `static` 定义物理槽，`cinit` 保存需要在装载时计算的指针。先放置所有输入的静态数据，再执行各段修正。数据地址按 `符号槽号 × 4 + 字节偏移` 计算。函数指针通过 `movd` 取得。含指针的库即使没有 `main` 也可以有初始化段。
 
-非 LTO 跨文件调用请用 `-fdeclspec`，调用侧声明 `__declspec(dllimport)`，定义侧声明 `__declspec(dllexport)`。使用普通 C 声明跨文件链接时可以选完整 `-flto`，详见[快速开始](ZH_Quick-Start)。
+非 LTO 跨文件调用请用 `-fdeclspec`，调用侧声明 `__declspec(dllimport)`，定义侧声明 `__declspec(dllexport)`。使用普通 C 声明跨文件链接时可以选完整 `-flto`，详见[多文件与 LTO](ZH_Build-and-Test#多文件与-lto)。

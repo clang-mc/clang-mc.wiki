@@ -35,11 +35,11 @@ _start:
 
 对象宏会匹配标识符边界，带引号的命令文本也可能被替换。避免让宏名称与聊天文本、资源名或寄存器重名。行尾反斜杠可以把多行放入同一个宏定义，展开结果保留换行。
 
-在[快速开始](ZH_Quick-Start)设置好 `$asm` 后，先用以下命令检查中间表示，再生成数据包。
+用 `clang-mc` 检查中间表示，再生成数据包。
 
 ```powershell
-& $asm -N demo -O0 -E macros.mcasm
-& $asm -N demo -O2 --mc-version 1.21.4 -B macros-pack -o macros macros.mcasm
+clang-mc -N demo -O0 -E macros.mcasm
+clang-mc -N demo -O2 --mc-version 1.21.4 -B macros-pack -o macros macros.mcasm
 ```
 
 `-E` 的 `.mci` 已经过汇编语法解析。宏展开造成的语法错误会先触发诊断。检查 `mov rax, 40` 和 `add rax, 2` 是否存在时，使用 `-O0` 避免常量传播改变指令形态。

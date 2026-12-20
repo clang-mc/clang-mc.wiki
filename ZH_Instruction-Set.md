@@ -258,7 +258,36 @@ _start:
 
 ### INLINE — 内联目标代码
 
-`inline say Hello` 插入一条 Minecraft 命令。目标版本必须支持该命令。命令可能有寄存器或存储副作用，编译器无法全部推断。C 代码还需要正确声明[内联汇编约束](ZH_Register-Convention)。
+`inline say Hello` 插入一条 Minecraft 命令，也可以插入目标环境提供的 Mod 命令。汇编器无需理解该命令的内部实现。
+
+**`inline` 必须顺序执行到下一条 mcasm 指令。** 无论条件是否成立、命令是否成功，都不得借它跳出当前过程、跳转到其他代码段或终止当前执行链。命令内部可以调用其他函数，只要调用结束后仍从下一条指令继续。
+
+例如，`inline execute if score r0 vm_regs matches 0 run return 1` 违反了这个约定。Minecraft 的 `return` 会退出正在执行的 `.mcfunction`。当汇编器把过程内联到调用方时，这条命令可能连调用方剩余的计算和栈恢复也一起跳过。
+
+请用 mcasm 的 `ret`、条件返回或跳转指令表达控制流。下面的过程在 `r0` 为零时提前返回，其他情况下加 10。两条路径都会回到调用方执行最后的加法。
+
+```asm
+api demo:example:
+    call adjust
+    add rax, 7
+    ret
+
+adjust:
+    mov rax, r0
+    rz r0
+    add rax, 10
+    ret
+```
+
+需要用原生 `return` 向 `execute store result` 提供命令结果时，把它放进独立的 `.mcfunction`。例如，若 `demo:read` 以 `return 9` 结束，下面的命令会将 9 写入 `rax`，随后继续执行当前过程。
+
+```asm
+inline execute store result score rax vm_regs run function demo:read
+```
+
+汇编器会对常见的 `inline return` 和 `inline execute … run return` 写法发出警告。`-Werror` 将警告视为错误。检查无法覆盖所有宏展开或 Mod 命令。即使没有警告，违反约定的代码也不能保证执行结果。
+
+命令可能有寄存器或存储副作用，编译器无法全部推断。C 代码还需要正确声明[内联汇编约束](ZH_Register-Convention)。
 
 若从 `inline` 中按名称引用本模块的函数，请给入口使用稳定的资源名。`api` 标签会被保留。`export` 标签允许裁剪，仅由动态文本或其他数据包引用时可能被删除。
 

@@ -63,6 +63,8 @@ idkWhatImDoing:
 
 ## 内联汇编边界
 
+C 内联汇编发出的每条 `inline` 命令都必须遵守[指令集的顺序执行约定](ZH_Instruction-Set#inline--内联目标代码)。`volatile` 和寄存器破坏列表不能声明提前返回。需要根据命令结果决定是否返回时，先用输出约束把结果交给 C，再在 C 中判断并返回。
+
 `"r"(x)` 是输入值。若模板需要把它写入 storage，应把占位符用在值位置，例如 `data modify storage demo:state n set value %0`。把输入值拼到 `scoreboard players get %0 vm_regs` 会把数值误当成计分项名称。需要写入编译器分配的输出寄存器时使用输出约束 `"=r"`。
 
 模板中的 `function` 还可能改写固定寄存器。Clang 只看约束，无法从命令文本推断被调用函数的副作用。下面的 `std:input/length` 将长度写入 `rax`，因此除了声明接收长度的输出，还要把 `rax` 列入破坏列表。这个示例在没有输入时返回 0。

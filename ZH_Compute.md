@@ -70,6 +70,30 @@ api _ll_shared:quarter:
 
 后两个函数仍走软件浮点路径。若函数被内联，且后续代码又把结果转为整数，LLVM 可能在更大的表达式里找到可合并的部分。
 
+## 已经在寄存器里的浮点数怎样交给 compute
+
+上面的 `quarter(9)` 收到的计分板值就是整数 `9`。它可以直接使用 `from_int`，从头到尾都不需要把中间的浮点数编码成整数。
+
+换成 `float f(float x) { return __builtin_sqrtf(x); }`，调用 `f(9.0f)` 传入的却是 `0x41100000`。26.3 的 `sqrtf` 运行库会解包这个位模式。下面是生成的数据包在通过特殊值检查后执行的四条命令。两个 `function` 各自还会执行多条命令。
+
+```mcfunction
+scoreboard players operation t0 vm_regs = r0 vm_regs
+function std:fpu_fn/unpack_a
+data modify storage std:vm fpu_r set compute default float std:fpu/sqrt
+function std:fpu_fn/pack_r
+```
+
+| 步骤 | 实际读写的值 |
+| --- | --- |
+| 传参 | `r0` 中的 `1091567616` 原样复制到 `t0` |
+| 解包 | 用整数除法和取余提取字段，得到符号因子 `+1`、指数域 `130`、尾数字段 `1048576`，重建的 `9.0f` 写入 NBT 浮点槽 `std:vm fpu_a` |
+| 求值 | `std:fpu/sqrt` 从 `fpu_a` 读出浮点数，把平方根 `3.0f` 写入 `std:vm fpu_r` |
+| 打包 | `pack_r` 求出指数和有效数字，拼回 `0x40400000`，计分板 `rax` 显示 `1077936128`，调用者按 `float` 读到 `3.0f` |
+
+对于这个正规数，浮点 provider 计算的是 `(8388608 + 1048576) × 2^(130 − 150) = 9`。其中 `8388608 = 2^23` 对应隐含的首位，`150 = 127 + 23` 同时抵消指数偏置和尾数缩放。转换为浮点数的是拆出的字段。零和次正规数有独立路径。
+
+这套解包和打包逻辑属于运行库。普通的 `float` 乘法目前仍调用 `__mulsf3`。若希望手动让多个运算共用一次解包和打包，可使用下文的浮点槽。
+
 ## 什么时候会合并
 
 在 Clang 一侧显式选择 26.3，并使用 `-O2` 或 `-O3`。只在最后调用 `clang-mc` 时指定版本，无法让 LLVM 重新选择指令。省略版本或指定旧版时，LLVM 保留兼容路径。手写块有独立的版本规则，见[兼容数据包](ZH_Compatibility)。

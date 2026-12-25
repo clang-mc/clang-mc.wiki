@@ -11,6 +11,8 @@
 | `<stdlib.h>` | `malloc`、`calloc`、`realloc`、`free`、`atoi`、`strtol` | 分配可能失败，见[内存模型](ZH_Memory-Management) |
 | `<stdio.h>` | `puts`、`putchar`、`printf`、`snprintf`、`scanf`、`sscanf` | `scanf` 需要项目定义的输入模式 |
 | `<stdarg.h>` | `va_list`、`va_start`、`va_arg`、`va_copy`、`va_end` | 使用 C 的默认参数提升 |
+| `<math.h>` | `sqrtf`、`sinf`、`cosf`、`powf` 等 | 26.3 运行库加速部分单精度函数，调用约定不变 |
+| `<mcfpu.h>` | `mc_fpu_load_a`、`mc_fpu_mul`、`mc_fpu_read_r_f32` 等 | 指定 26.3。使用[共享的浮点槽](ZH_Compute#运行库中的浮点槽)，及时读出结果 |
 | `<minecraft.h>` | 目标选择器、文本、NBT 和 `exec` | 按接口约定释放引用。句柄、C 字符串和 VM 槽号分别处理 |
 | `<commands.h>` | 命令绑定 | 见 `src/resources/include/commands.h` 和各命令的函数声明 |
 

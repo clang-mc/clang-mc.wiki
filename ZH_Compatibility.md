@@ -11,7 +11,7 @@
 
 | 输入 | 默认兼容包 | 只为 26.3 打包 |
 | --- | --- | --- |
-| C | `clang hello.c` | `clang -Xclang-mc=--mc-version -Xclang-mc=26.3 hello.c` |
+| C | `clang hello.c` | `clang -Xclang-mc --mc-version -Xclang-mc 26.3 hello.c` |
 | mcasm | `clang-mc -N demo math.mcasm` | `clang-mc -N demo --mc-version 26.3 math.mcasm` |
 
 显式模式只链接选定版本的资源。即使显式选择 1.21.4，也与省略参数有区别。输出名用 `-o` 设置。Clang 驱动接受 `-o demo.zip`，直接调用汇编器时写 `-o demo`。
@@ -23,6 +23,9 @@
 | Hello World、普通运算、读告示牌 | [1.21.4](https://www.minecraft.net/en-us/article/minecraft-java-edition-1-21-4) | 61 |
 | 原生对话框及运行库对话框入口 | [1.21.6](https://www.minecraft.net/en-us/article/minecraft-java-edition-1-21-6) | 80 |
 | `stopwatch`、内置计时和调度 | [1.21.11](https://www.minecraft.net/en-us/article/minecraft-java-edition-1-21-11) | 94 |
+| 生成文件中保留的 `compute` 命令 | [26.3](https://www.minecraft.net/en-us/article/minecraft-java-edition-26-3) | 121 |
+
+需要 LLVM [自动合并 C 表达式](ZH_Compute)时，请显式指定 26.3 并启用 `-O2` 或 `-O3`。省略版本时，LLVM 保留兼容路径。手写的 `compute` 块即使在 `-O0` 也会生成原生命令，显式选择旧版本时汇编器会报错。
 
 链接器根据生成的命令、函数标签和进度奖励中的函数引用选择最低版本。使用多项功能时取其中最高的要求。把命令写在聊天消息里不会提高要求。若显式要求过低的版本，编译器会指出需要的版本。玩家交互和加载顺序请看[文本输入与输出](ZH_Text-IO)及[首次安装](ZH_Runtime)。
 

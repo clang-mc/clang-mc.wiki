@@ -70,6 +70,8 @@ clang -O2 -flto main.c helper.c -o demo.zip
 
 `-flto` 使用配套的 `llvm-link`、`opt` 和 `build/lib/mcasm/*.bc`。ThinLTO 暂不支持。`-nostdlib` 会跳过打包的库位码。普通多文件若重复带入完整库，会增加静态区占用。
 
+在最终链接命令上加 `-Xclang-mc --mc-version -Xclang-mc 26.3`，可让后端在全程序优化后选择 [`compute` 块](ZH_Compute)。用 `-###` 检查最后一次编译的参数。
+
 ## 验证
 
 | 命令 | 检查内容 |
@@ -78,6 +80,8 @@ clang -O2 -flto main.c helper.c -o demo.zip
 | `python tests/run_fast_tests.py` | 无服务器测试，含 IR、静态数据、资源、优化及 ABI 编译矩阵 |
 | `python tests/run_input_tests.py` | 比较兼容包与显式版本的运行库文件，覆盖三档优化、版本选择及自带资源 |
 | `python tests/run_sched_tests.py` | 检查计时器、调度器、标签合并与最低版本 |
+| `python tests/run_compute_tests.py` | 检查块语法、版本限制、浮点运算和运行库 |
+| `python tests/run_llvm_compute_tests.py` | 使用配套的 Clang、llvm-link、opt 和 clang-mc，检查普通编译、完整 LTO 和旧版本回退 |
 | `python tests/run_memory_abi_tests.py` | 1、2、4、8 字节对齐和四档 LLVM 优化，每次编译上限 10 秒 |
 | `python tests/run_memory_abi_tests.py --interp D:/McfInterp --host-cc C:/LLVM/bin/clang.exe --lto` | 比较固定种子的访存和分配器、字符串测试，运行 NBT、引用释放和完整 LTO 用例 |
 | `python benchmark/measure_memory_abi.py --interp D:/McfInterp` | 比较整数循环、复制、字符串、格式化与 CoreMark 的命令数、代码行数及内存用量 |

@@ -22,6 +22,7 @@
 ### 🔹 使用 C/C++ 进行开发
 - [用 C 编写 Hello World](ZH_Quick-Start)
 - [C ABI v2 与旧项目迁移](ZH_C-ABI-v2)
+- [在 C 中使用 compute 与浮点运算](ZH_Compute)
 - [文本输入与输出](ZH_Text-IO)
 - [多文件编译与 LTO](ZH_Build-and-Test#多文件与-lto)
 

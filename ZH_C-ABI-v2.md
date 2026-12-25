@@ -20,6 +20,8 @@
 | `int`、`long`、`float`、指针 | 4 | 4 |
 | `long long`、`double`、`long double` | 8 | 4 |
 
+`float` 参数、返回值和内存中的 `float` 对象使用 IEEE 754 单精度位模式。26.3 的 `compute` 可以在一次求值内部直接计算浮点数。跨函数传递 `float` 时，调用约定保持不变。有关数值转换和位模式的区别，见[浮点参数和返回值](ZH_Compute#float-参数和返回值)。
+
 `struct { char a; short b; int c; }` 的字段偏移依次为 0、2、4，总大小 8。`packed` 字段可以跨槽。数组元素按 C 的 `sizeof` 步进，`int *p` 的 `p + 1` 使字节地址加 4。函数指针是动态调用 ID，见[调用约定](ZH_Calling-Convention)。
 
 Clang 定义 `__MCASM_ABI_VERSION__ == 2`，位码记录 `mcasm-c-abi` 模块标记，后端发射 `cabi 2`。配套 DataLayout 如下。
